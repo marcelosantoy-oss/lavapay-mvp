@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LavaPay WebApp - Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧺 LavaPay (Demo Simulado)</h1>
+      <p>WebApp mínima - flujo de recarga simulado</p>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="small muted">Saldo</div>
+        <div id="balance" class="balance">$0.00 MXN</div>
+        <button id="btnRecargar">Recargar saldo</button>
+      </section>
+
+      <section class="card">
+        <div><strong>Historial (simulado)</strong></div>
+        <div id="history"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" style="display:none">
+    <div class="modal-content">
+      <h3>Recargar saldo</h3>
+      <div class="amounts">
+        <button class="amt" data-amt="20">$20</button>
+        <button class="amt" data-amt="50">$50</button>
+        <button class="amt" data-amt="100">$100</button>
+      </div>
+      <div style="margin-top:12px;text-align:right">
+        <button id="closeModal" class="btn-muted">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
