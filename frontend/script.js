@@ -1,46 +1,64 @@
-// Demo frontend script: maneja saldo en localStorage y simula recargas
-const balanceEl = document.getElementById('balance');
-const historyEl = document.getElementById('history');
-const btnRecargar = document.getElementById('btnRecargar');
-const modal = document.getElementById('modal');
-const closeModal = document.getElementById('closeModal');
 
-function getState() {
-  return JSON.parse(localStorage.getItem('lavapay_state') || '{"balance":0,"tx":[]}');
-}
-function saveState(s) {
-  localStorage.setItem('lavapay_state', JSON.stringify(s));
-}
-function render() {
-  const s = getState();
-  balanceEl.textContent = '$' + s.balance.toFixed(2) + ' MXN';
-  historyEl.innerHTML = s.tx.slice().reverse().map(t=>`<div class="tx"><strong>${t.title}</strong><div class="muted">${t.date}</div><div>$ ${t.amount.toFixed(2)}</div></div>`).join('') || '<div class="muted">Sin transacciones</div>';
-}
+let saldo = 0;
+const historial = [];
 
-btnRecargar.addEventListener('click', ()=> {
-  modal.style.display = 'flex';
-});
+// ====== Mostrar estado del servidor ======
+fetch('http://localhost:3000/api/status')
+  .then(res => res.json())
+  .then(data => {
+    const statusDiv = document.createElement('div');
+    statusDiv.textContent = data.status;
+    statusDiv.style.fontWeight = 'bold';
+    statusDiv.style.marginBottom = '10px';
+    document.querySelector('header').appendChild(statusDiv);
+  })
+  .catch(err => console.error('Error al conectar con el backend:', err));
 
-closeModal.addEventListener('click', ()=> {
-  modal.style.display = 'none';
-});
+// ====== Función de recarga simulada ======
+document.getElementById('recargar-btn').onclick = () => {
+  const monto = parseFloat(prompt('Ingresa monto a recargar:', '100'));
+  if (!isNaN(monto) && monto > 0) {
+    saldo += monto;
+    document.getElementById('saldo').textContent = `$${saldo.toFixed(2)} MXN`;
+    alert(`Saldo recargado: $${monto.toFixed(2)} MXN`);
+  } else {
+    alert('Monto inválido');
+  }
+};
 
-document.querySelectorAll('.amt').forEach(b => {
-  b.addEventListener('click', ()=> {
-    const amt = parseFloat(b.dataset.amt);
-    // simulación de pago
-    const s = getState();
-    s.balance += amt;
-    s.tx.push({title:'Recarga simulada', date:new Date().toLocaleString(), amount: amt});
-    saveState(s);
-    render();
-    modal.style.display = 'none';
-    alert('Recarga simulada de $' + amt + ' MXN realizada.');
+// ====== Función de checkout simulado ======
+document.getElementById('checkout-btn').onclick = () => {
+  fetch('http://localhost:3000/checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: 'usuario123', amount: 50 })
+  })
+    .then(res => res.json())
+    .then(data => {
+      historial.push({
+        txId: data.txId,
+        userId: data.userId,
+        amount: data.amount,
+        fecha: new Date().toLocaleString()
+      });
+      actualizarHistorial();
+      alert(`Checkout simulado: TXID=${data.txId}`);
+    })
+    .catch(err => console.error('Error en checkout:', err));
+};
+
+// ====== Actualizar tabla de historial ======
+function actualizarHistorial() {
+  const tbody = document.getElementById('historial-table').querySelector('tbody');
+  tbody.innerHTML = '';
+  historial.forEach(tx => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${tx.txId}</td>
+      <td>${tx.userId}</td>
+      <td>$${tx.amount.toFixed(2)}</td>
+      <td>${tx.fecha}</td>
+    `;
+    tbody.appendChild(tr);
   });
-});
-
-// init
-if(!localStorage.getItem('lavapay_state')) {
-  saveState({balance:0,tx:[]});
 }
-render();
